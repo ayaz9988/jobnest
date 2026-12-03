@@ -83,4 +83,33 @@ final class JobListingOptions
             default => 'bg-zinc-400',
         };
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function jobStatuses(): array
+    {
+        return [
+            'draft' => 'مسودة',
+            'open' => 'مفتوحة',
+            'closed' => 'مغلقة',
+            'filled' => 'مكتملة',
+        ];
+    }
+
+    public static function jobStatus(?string $status): string
+    {
+        return self::jobStatuses()[$status] ?? 'غير محدد';
+    }
+
+    public static function jobStatusColor(?string $status): string
+    {
+        return match ($status) {
+            'open' => 'green',
+            'draft' => 'zinc',
+            'closed' => 'red',
+            'filled' => 'blue',
+            default => 'zinc',
+        };
+    }
 }
