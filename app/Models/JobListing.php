@@ -13,6 +13,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JobListing extends Model
 {
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_OPEN = 'open';
+
+    public const STATUS_CLOSED = 'closed';
+
+    public const STATUS_FILLED = 'filled';
+
     /** @use HasFactory<JobListingFactory> */
     use HasFactory;
 
@@ -53,7 +61,7 @@ class JobListing extends Model
     public function scopeOpen(Builder $query): Builder
     {
         return $query
-            ->where('status', 'open')
+            ->where('status', self::STATUS_OPEN)
             ->where(function (Builder $query): void {
                 $query->whereNull('published_at')->orWhere('published_at', '<=', now());
             })
@@ -64,7 +72,7 @@ class JobListing extends Model
 
     public function isOpen(): bool
     {
-        return $this->status === 'open'
+        return $this->status === self::STATUS_OPEN
             && ($this->published_at === null || $this->published_at->isPast())
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }

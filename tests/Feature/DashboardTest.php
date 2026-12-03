@@ -63,12 +63,10 @@ class DashboardTest extends TestCase
             ->assertSee('تصفح الوظائف');
     }
 
-    public function test_employers_do_not_see_the_seeker_dashboard_sections(): void
+    public function test_employers_are_redirected_to_the_employer_dashboard(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'employer']))
             ->get(route('dashboard'))
-            ->assertOk()
-            ->assertDontSee('أحدث طلباتي')
-            ->assertDontSee('وظائف حديثة');
+            ->assertRedirect(route('employer.dashboard'));
     }
 }

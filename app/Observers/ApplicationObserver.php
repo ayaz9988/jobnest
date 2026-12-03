@@ -6,6 +6,7 @@ use App\Models\Application;
 use App\Notifications\ApplicationHired;
 use App\Notifications\ApplicationStatusChanged;
 use App\Notifications\ApplicationSubmitted;
+use App\Notifications\NewApplicationReceived;
 
 class ApplicationObserver
 {
@@ -60,9 +61,13 @@ class ApplicationObserver
 
     private function notifySubmitted(Application $application): void
     {
-        $application->loadMissing('jobListing');
+        $application->loadMissing(['jobListing.postedBy', 'user']);
 
         $application->user?->notify(new ApplicationSubmitted($application));
+
+        $application->jobListing?->postedBy?->notify(
+            new NewApplicationReceived($application),
+        );
     }
 
     private function notifyStatusChanged(Application $application): void

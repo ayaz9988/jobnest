@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Employer\ApplicantController;
+use App\Http\Controllers\Employer\ApplicantResumeController;
+use App\Http\Controllers\Employer\DashboardController as EmployerDashboardController;
+use App\Http\Controllers\Employer\JobListingController;
 use App\Http\Controllers\HomeController;
 use App\Models\Resume;
 use Illuminate\Support\Facades\Auth;
@@ -8,12 +13,10 @@ use Illuminate\Support\Facades\Storage;
 
 Route::get('/', HomeController::class)->name('home');
 
-// Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::livewire('profile', 'pages::profile.edit')->name('profile.show');
-
-    Route::view('dashboard', 'dashboard')->name('dashboard');
 
     Route::livewire('notifications', 'pages::notifications.index')->name('notifications.index');
 
@@ -45,5 +48,24 @@ Route::middleware(['auth'])->group(function () {
         ]);
     })->name('resumes.download');
 });
+
+Route::middleware(['auth', 'user.role:employer'])
+    ->prefix('employer')
+    ->name('employer.')
+    ->group(function () {
+        Route::get('/', EmployerDashboardController::class)->name('dashboard');
+
+        Route::get('jobs', [JobListingController::class, 'index'])->name('jobs.index');
+        Route::get('jobs/create', [JobListingController::class, 'create'])->name('jobs.create');
+        Route::post('jobs', [JobListingController::class, 'store'])->name('jobs.store');
+        Route::get('jobs/{jobListing}/edit', [JobListingController::class, 'edit'])->name('jobs.edit');
+        Route::put('jobs/{jobListing}', [JobListingController::class, 'update'])->name('jobs.update');
+        Route::patch('jobs/{jobListing}/close', [JobListingController::class, 'close'])->name('jobs.close');
+        Route::patch('jobs/{jobListing}/fill', [JobListingController::class, 'fill'])->name('jobs.fill');
+        Route::get('jobs/{jobListing}/applicants', [ApplicantController::class, 'index'])->name('jobs.applicants');
+
+        Route::patch('applications/{application}/status', [ApplicantController::class, 'transition'])->name('applications.transition');
+        Route::get('applications/{application}/resume', ApplicantResumeController::class)->name('applications.resume');
+    });
 
 require __DIR__.'/settings.php';
