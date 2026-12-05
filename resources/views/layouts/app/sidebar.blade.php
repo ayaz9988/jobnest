@@ -36,7 +36,7 @@
                     </flux:sidebar.item>
 
                     @if (auth()->user()->isEmployer())
-                        <flux:sidebar.item icon="briefcase" :href="route('employer.jobs.index')" :current="request()->routeIs('employer.jobs.index', 'employer.jobs.edit')" wire:navigate>
+                        <flux:sidebar.item icon="briefcase" :href="route('employer.jobs.index')" :current="request()->routeIs('employer.jobs.*')" wire:navigate>
                             وظائفي
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="plus-circle" :href="route('employer.jobs.create')" :current="request()->routeIs('employer.jobs.create')" wire:navigate>
