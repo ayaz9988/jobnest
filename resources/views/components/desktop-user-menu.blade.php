@@ -19,9 +19,11 @@
         </div>
         <flux:menu.separator />
         <flux:menu.radio.group>
-            <flux:menu.item :href="route('profile.show')" icon="user" wire:navigate>
-                ملفي الشخصي
-            </flux:menu.item>
+            @if (auth()->user()->isSeeker())
+                <flux:menu.item :href="route('profile.show')" icon="user" wire:navigate>
+                    ملفي الشخصي
+                </flux:menu.item>
+            @endif
             <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
                 الإعدادات
             </flux:menu.item>

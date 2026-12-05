@@ -6,7 +6,7 @@
     <body class="min-h-screen bg-zinc-50 dark:bg-zinc-950">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
             <flux:sidebar.header class="pb-2">
-                <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3" wire:navigate>
+                <a href="{{ auth()->user()->isEmployer() ? route('employer.dashboard') : route('dashboard') }}" class="flex min-w-0 items-center gap-3" wire:navigate>
                     <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-black/5 dark:ring-white/10">
                         <img src="{{ asset('images/jobnest-mark.png') }}" alt="JobNest" class="size-9 object-contain" />
                     </span>
@@ -26,13 +26,26 @@
 
             <flux:sidebar.nav>
                 <flux:sidebar.group heading="أساسي" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                    <flux:sidebar.item
+                        icon="home"
+                        :href="auth()->user()->isEmployer() ? route('employer.dashboard') : route('dashboard')"
+                        :current="request()->routeIs('dashboard', 'employer.dashboard')"
+                        wire:navigate
+                    >
                         لوحة التحكم
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="briefcase" :href="route('jobs.index')" :current="request()->routeIs('jobs.index', 'jobs.show')" wire:navigate>
-                        الوظائف
-                    </flux:sidebar.item>
-                    @if (auth()->user()->isSeeker())
+
+                    @if (auth()->user()->isEmployer())
+                        <flux:sidebar.item icon="briefcase" :href="route('employer.jobs.index')" :current="request()->routeIs('employer.jobs.*')" wire:navigate>
+                            وظائفي
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="plus-circle" :href="route('employer.jobs.create')" :current="request()->routeIs('employer.jobs.create')" wire:navigate>
+                            نشر وظيفة
+                        </flux:sidebar.item>
+                    @else
+                        <flux:sidebar.item icon="briefcase" :href="route('jobs.index')" :current="request()->routeIs('jobs.index', 'jobs.show')" wire:navigate>
+                            الوظائف
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="bookmark" :href="route('jobs.saved')" :current="request()->routeIs('jobs.saved')" wire:navigate>
                             الوظائف المحفوظة
                         </flux:sidebar.item>
@@ -40,6 +53,7 @@
                             طلباتي
                         </flux:sidebar.item>
                     @endif
+
                     <flux:sidebar.item
                         icon="bell"
                         :href="route('notifications.index')"
@@ -53,8 +67,13 @@
                 </flux:sidebar.group>
 
                 <flux:sidebar.group heading="حسابي" class="grid">
-                    <flux:sidebar.item icon="user" :href="route('profile.show')" :current="request()->routeIs('profile.show')" wire:navigate>
-                        ملفي الشخصي
+                    @if (auth()->user()->isSeeker())
+                        <flux:sidebar.item icon="user" :href="route('profile.show')" :current="request()->routeIs('profile.show')" wire:navigate>
+                            ملفي الشخصي
+                        </flux:sidebar.item>
+                    @endif
+                    <flux:sidebar.item icon="cog-6-tooth" :href="route('profile.edit')" :current="request()->routeIs('profile.edit')" wire:navigate>
+                        الإعدادات
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
@@ -68,7 +87,7 @@
         <flux:header class="border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90 lg:hidden">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2" wire:navigate>
+            <a href="{{ auth()->user()->isEmployer() ? route('employer.dashboard') : route('dashboard') }}" class="flex items-center gap-2" wire:navigate>
                 <span class="flex size-8 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-black/5 dark:ring-white/10">
                     <img src="{{ asset('images/jobnest-mark.png') }}" alt="JobNest" class="size-7 object-contain" />
                 </span>
