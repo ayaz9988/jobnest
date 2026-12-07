@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +12,28 @@ use Tests\TestCase;
 class DemoSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_the_demo_admin_account_is_seeded(): void
+    {
+        $this->seed();
+
+        $this->assertDatabaseHas('admins', [
+            'email' => 'admin@example.com',
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_the_seeded_admin_can_authenticate_to_the_admin_panel(): void
+    {
+        $this->seed();
+
+        $admin = Admin::query()->where('email', 'admin@example.com')->firstOrFail();
+
+        $this->actingAs($admin, 'admin')
+            ->get('/admin')
+            ->assertRedirect(route('filament.admin.auth.multi-factor-authentication.set-up-required'));
+    }
 
     public function test_seeded_applications_receive_a_status_timeline(): void
     {
