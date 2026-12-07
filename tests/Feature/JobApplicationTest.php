@@ -168,6 +168,30 @@ class JobApplicationTest extends TestCase
         $this->assertDatabaseCount('applications', 0);
     }
 
+    public function test_a_closed_job_listing_hides_the_application_form(): void
+    {
+        $user = User::factory()->create();
+        $job = JobListing::factory()->closed()->create();
+
+        $this->actingAs($user)
+            ->get(route('jobs.show', $job))
+            ->assertOk()
+            ->assertSee('هذه الوظيفة لم تعد تستقبل طلبات.')
+            ->assertDontSee('إرسال الطلب');
+    }
+
+    public function test_an_expired_job_listing_hides_the_application_form(): void
+    {
+        $user = User::factory()->create();
+        $job = JobListing::factory()->expired()->create();
+
+        $this->actingAs($user)
+            ->get(route('jobs.show', $job))
+            ->assertOk()
+            ->assertSee('هذه الوظيفة لم تعد تستقبل طلبات.')
+            ->assertDontSee('إرسال الطلب');
+    }
+
     public function test_a_seeker_who_already_applied_sees_their_application_status(): void
     {
         $user = User::factory()->create();

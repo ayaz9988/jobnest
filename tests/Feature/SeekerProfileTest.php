@@ -32,6 +32,15 @@ class SeekerProfileTest extends TestCase
             ->assertSee('سارة أحمد');
     }
 
+    public function test_employers_cannot_access_the_seeker_profile_page(): void
+    {
+        $employer = User::factory()->create(['role' => 'employer']);
+
+        $this->actingAs($employer)
+            ->get(route('profile.show'))
+            ->assertForbidden();
+    }
+
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();

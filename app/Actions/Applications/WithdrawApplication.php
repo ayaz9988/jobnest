@@ -3,6 +3,7 @@
 namespace App\Actions\Applications;
 
 use App\Models\Application;
+use Illuminate\Support\Facades\DB;
 
 class WithdrawApplication
 {
@@ -14,12 +15,19 @@ class WithdrawApplication
      */
     public function handle(Application $application): bool
     {
-        if (! $application->canBeWithdrawn()) {
-            return false;
-        }
+        return DB::transaction(function () use ($application): bool {
+            $application = Application::query()
+                ->whereKey($application->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        return $application->update([
-            'status' => Application::STATUS_WITHDRAWN,
-        ]);
+            if (! $application->canBeWithdrawn()) {
+                return false;
+            }
+
+            return $application->update([
+                'status' => Application::STATUS_WITHDRAWN,
+            ]);
+        }, 5);
     }
 }
