@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Applications\WithdrawApplication;
 use App\Models\Application;
 use App\Models\JobListing;
 use App\Models\Resume;
@@ -186,6 +187,29 @@ class JobApplicationTrackingTest extends TestCase
             ->call('withdraw', $application->id);
 
         $this->assertSame(Application::STATUS_REJECTED, $application->fresh()->status);
+    }
+
+    public function test_a_stale_model_cannot_withdraw_an_application_completed_meanwhile(): void
+    {
+        $user = User::factory()->create();
+
+        $application = Application::query()->create([
+            'user_id' => $user->id,
+            'job_listing_id' => JobListing::factory()->create()->id,
+            'status' => Application::STATUS_APPLIED,
+            'applied_at' => now(),
+        ]);
+
+        $stale = Application::query()->findOrFail($application->id);
+
+        Application::query()
+            ->whereKey($application->id)
+            ->update(['status' => Application::STATUS_HIRED]);
+
+        $withdrawn = app(WithdrawApplication::class)->handle($stale);
+
+        $this->assertFalse($withdrawn);
+        $this->assertSame(Application::STATUS_HIRED, $application->fresh()->status);
     }
 
     public function test_a_user_cannot_withdraw_another_users_application(): void

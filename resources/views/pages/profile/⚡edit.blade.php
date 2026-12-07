@@ -77,6 +77,8 @@ new #[Title('ملفي الشخصي')] class extends Component {
     {
         $user = Auth::user();
 
+        abort_unless($user->isSeeker(), 403);
+
         $this->name = $user->name;
         $this->profile = $user->profile ?? '';
         $this->location = $user->location ?? '';

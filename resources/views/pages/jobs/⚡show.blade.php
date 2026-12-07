@@ -335,6 +335,10 @@ new #[Title('تفاصيل الوظيفة')] class extends Component {
                             </flux:button>
                         </div>
                     </div>
+                @elseif (! $jobListing->isOpen())
+                    <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-400/10 dark:text-red-200">
+                        هذه الوظيفة لم تعد تستقبل طلبات.
+                    </p>
                 @elseif (! $this->completeness->canApply())
                     <div class="mt-4 space-y-3">
                         <p class="text-sm text-neutral-600 dark:text-neutral-300">
